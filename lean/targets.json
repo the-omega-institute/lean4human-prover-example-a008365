@@ -8,5 +8,57 @@
   "harness_revision": "55048672a6a06975ea8b588e2d4e93f374581cda",
   "repository": "the-omega-institute/lean4human-prover-example-a008365",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "detlefs-a008365": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every positive integer n, every prime divisor of n is at least 13 if and only if the remainder of n to the 24th power on division by 2310 is one of 1, 421, 631, and 841.",
+          "title": "Detlefs's four-residue conjecture for OEIS A008365",
+          "value": "Decide whether the four listed residue classes characterize the 13-rough positive integers exactly.\n\nA checked counterexample replays the previously known result and exercises the Mathesis disproof workflow.\n\nGary Detlefs posed the conjecture. Eiver Rodríguez and the frozen Trureturing result document the counterexample. The replay carries no research credit."
+        },
+        "zh": {
+          "statement": "对每个正整数 n，n 的每个素因子都至少为 13，当且仅当 n 的 24 次方除以 2310 的余数属于 {1, 421, 631, 841}。",
+          "title": "Detlefs 的 OEIS A008365 四余数猜想",
+          "value": "判定原列四个余数能否准确刻画所有没有小于 13 的素因子的正整数。\n\n用 Lean 核验已知反例，演示 Mathesis 如何登记反证。\n\nGary Detlefs 提出猜想。Eiver Rodríguez 与 Trureturing 的冻结结果记录了反例。这项历史重演无研究贡献积分。"
+        }
+      },
+      "review": {
+        "boundary_cases": "The guard 0 < n excludes zero. At n = 1 the prime-divisor condition is vacuous and the remainder is 1. The inclusive lower bound allows p = 13.",
+        "correspondence": {
+          "conclusion": "Membership in the 13-rough positive integers is equivalent in both directions to the original four-residue test.",
+          "correspondence": "The OEIS NAME fixes the left side, and the 2011 COMMENT identifies exactly that sequence with the four residues. The README restates the complete equivalence over positive integers.",
+          "definitions": "isRough13 requires that every natural prime divisor be at least 13. inResidueSet uses the natural remainder after division by 2310 and an explicit disjunction over the four listed values.",
+          "hypotheses": "The only outer hypothesis is 0 < n. Primality and divisibility condition the inner prime-divisor test.",
+          "reviewer": "detlefs-source-audit-a0f988bb-148e-4b3a-ac45-f906e5e78050",
+          "scope": "The proposed target is precisely the 2011 biconditional. The later refutation, five-residue correction and any minimality assertion are outside this proposition.",
+          "source_statement": "For every positive integer n, every prime divisor of n is at least 13 if and only if the remainder of n to the 24th power on division by 2310 is one of 1, 421, 631, and 841."
+        },
+        "dependencies": "Mathlib.Data.Nat.Prime.Basic from the pinned Mathlib profile supplies natural primality and natural arithmetic. The proposition has no Trureturing imports. The known disproof is credited as prior evidence.",
+        "domains": "First quantify over each natural n with 0 < n. The roughness test then quantifies over every natural p and imposes the lower bound 13 on p only when p is prime and divides n.",
+        "evidence": {
+          "audit_sha256": "2fe1f774415f193711d4adf7af25317190be65f305ae812a4a1b461cb68dd621",
+          "owner_pull_request": 2,
+          "proposal_sha256": "9c510551268e72dacf829e04b5631aad3180916af296cd4a76e879f2608df9b3"
+        },
+        "nonvacuity": "The outer positivity assumption holds at n = 1 and n = 13. The prime-divisor test applies, for example, to p = 13 at n = 13. Neither premise contains a residue condition.",
+        "preparer": "codex-root-detlefs-binding-29e5817a-cd84-495f-8cdf-0dd7cd2c0961",
+        "reviewer": "detlefs-source-audit-a0f988bb-148e-4b3a-ac45-f906e5e78050",
+        "source_sha256": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b",
+        "target_digest": "c40c9b0d14e28bd1e6bbf8c5876b3b0c8f408bed7b4be0438f966a1a72c89c4e"
+      },
+      "source": {
+        "authors": [
+          "Gary Detlefs"
+        ],
+        "locator": "Detlefs 的 OEIS A008365 猜想. OEIS A008365 NAME and Gary Detlefs's COMMENT of December 30, 2011, with the complete biconditional spelled out in the same section.",
+        "path": "README.md",
+        "prior_credit": "Gary Detlefs proposed the four-residue characterization at https://oeis.org/A008365/internal on December 30, 2011. Eiver Rodríguez recorded the n = 17 counterexample in the entry on September 15, 2026. Trureturing previously froze `theorem result : ¬ claim` as D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.result at 8a24ea4e79de962725aab9d9b49cc605fcc211d8. This historical replay carries no research contribution credit.",
+        "revision": "54d68257002ac948bd667de7b761c39b51328fdc",
+        "sha256": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b"
+      },
+      "state": "ready",
+      "target_digest": "c40c9b0d14e28bd1e6bbf8c5876b3b0c8f408bed7b4be0438f966a1a72c89c4e"
+    }
+  }
 }

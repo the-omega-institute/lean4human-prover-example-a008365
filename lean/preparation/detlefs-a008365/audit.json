@@ -1,0 +1,61 @@
+{
+  "schema": "mathesis.paper-target-audit.v1",
+  "repository": "the-omega-institute/lean4human-prover-example-a008365",
+  "target_id": "detlefs-a008365",
+  "source_digest": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b",
+  "proposal_digest": "9c510551268e72dacf829e04b5631aad3180916af296cd4a76e879f2608df9b3",
+  "reviewer_operation": "detlefs-source-audit-a0f988bb-148e-4b3a-ac45-f906e5e78050",
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "source_completeness_argument": "I read the entire README.md blob at 54d68257002ac948bd667de7b761c39b51328fdc. Its conjecture section proceeds from the OEIS sequence definition to Detlefs's 2011 comment, spells out the full positive-integer equivalence and its boundaries, then records the later refutation as historical evidence. The introduction, installation notes, LaTeX sample, Lean demo and proof-submission instructions supply workflow context and impose no further mathematical conditions. I compared the README's quotations with OEIS A008365 %N and the comment signed Gary Detlefs on December 30, 2011. In the context of a sequence entry, that comment proposes an exact description of its terms. The prose restatement and all four proposed clauses occur in the pinned blob. The proposed Lean bytes match the checked-out Target.lean. Its definitions have the same bodies as the pinned Trureturing isRough13, inResidueSet and claim. The frozen state lists result as a theorem, and the code proves the negation of claim by applying the forward implication to 17. Eiver Rodríguez's September 15, 2026 OEIS comment credits the same counterexample and separately states minimality and the corrected five-residue characterization. Those later results sit outside the proposition selected for replay. The open-question kind refers to the original 2011 conjecture under replay. Its refutation is already known and the example carries zero research credit. Every mathematical condition of the selected statement is represented.",
+  "clauses": [
+    {
+      "clause": "roughness",
+      "verdict": "matches",
+      "quantifiers": "After fixing a positive natural n, the predicate checks every natural p. The implications restrict the required bound to those p that are prime and divide n.",
+      "definitions": "OEIS %N defines 13-roughness by the absence of prime factors below 13. Nat.Prime and natural divisibility identify exactly the prime factors of n, and 13 ≤ p expresses the inclusive threshold.",
+      "hypotheses": "The target supplies positivity at the outer quantifier. The two antecedents for p are primality and divisibility, with no further conditions on n or p.",
+      "conclusion": "Every prime divisor is at least 13, equivalently every prime below 13 fails to divide n. The universal quantifier also covers repeated factors and composites.",
+      "boundary_cases": "The prime 13 meets the threshold exactly. For n = 1 the predicate holds because no prime divides 1. The surrounding positive domain excludes n = 0.",
+      "nonvacuity": "The antecedents both hold for p = 13 at n = 13. At n = 11 the prime divisor 11 violates the bound. The predicate therefore distinguishes terms from nonterms.",
+      "dependencies": "Mathlib.Data.Nat.Prime.Basic at Mathlib revision 56a005855ea17e0b0958f73ec801ae140b0a1679 under Lean v4.35.0 supplies the natural primality interface. Divisibility and order have their ordinary natural-number meanings.",
+      "scope_and_credit": "This is the sequence definition in A008365 %N. Detlefs supplied the proposed residue characterization of that sequence. The roughness definition is also identical to the definition in the frozen Trureturing module."
+    },
+    {
+      "clause": "four-residues",
+      "verdict": "matches",
+      "quantifiers": "For each positive natural n in the whole statement, the four alternatives are evaluated at the same n. Equality to any one listed remainder suffices.",
+      "definitions": "Natural exponentiation forms n to the 24th power. Natural remainder modulo 2310 lies between 0 and 2309, so equality with each displayed representative is equivalent to the stated congruence.",
+      "hypotheses": "The only outer restriction is 0 < n. The predicate evaluates every such n, including n with small prime factors, and assumes no coprimality or residue condition.",
+      "conclusion": "The explicit disjunction accepts exactly 1, 421, 631 and 841. All four representatives are distinct and each is strictly below 2310.",
+      "boundary_cases": "The remainder at n = 1 is 1 and the remainder at n = 13 is 841. At n = 17 it is 1681, outside the original list. At n = 0 it would be 0, outside the positive domain.",
+      "nonvacuity": "The disjunction is true at n = 1 and false at n = 17. Computing remainders for the residues coprime to 2310 over a full period also gives exactly five power residues, including 1681.",
+      "dependencies": "The expression uses natural exponentiation, remainder, equality and logical disjunction in Lean. It relies on no assumed classification of rough numbers or theorem from Trureturing.",
+      "scope_and_credit": "Detlefs supplied the four representatives in the December 30, 2011 comment. Rodríguez later supplied the fifth representative in the correction. The pinned Trureturing inResidueSet uses the original four for the refutation."
+    },
+    {
+      "clause": "positive-biconditional",
+      "verdict": "matches",
+      "quantifiers": "For every natural n, first assume 0 < n. At that n, the roughness side quantifies over all natural prime divisors. Both directions concern the same n.",
+      "definitions": "The equivalent predicates are isRough13 n and inResidueSet n. The target unfolds to exactly the two predicates spelled out in the Chinese statement and retains the full if-and-only-if connective.",
+      "hypotheses": "Positivity is the sole outer premise. In particular the target has no precondition that n be prime, 13-rough, coprime to 2310, or already in one of the residue classes.",
+      "conclusion": "The forward implication demands a listed residue for every positive 13-rough integer, and 17 falsifies it. The reverse implication is also present. Each listed residue is coprime to 2310, so no prime among 2, 3, 5, 7 and 11 can divide a positive n giving one of those remainders.",
+      "boundary_cases": "Zero is outside the statement. At 1 both predicates hold, with vacuity only inside the prime-divisor predicate. At 13 both predicates hold and the prime threshold is attained.",
+      "nonvacuity": "The positivity premise admits 1, 13 and 17. The input 17 satisfies roughness and fails the four-residue predicate because 17 is prime and its 24th power has remainder 1681.",
+      "dependencies": "The target uses the two local definitions with the pinned Mathlib natural-number profile. Trureturing's frozen claim has the same body, and its separate result uses that claim at 17 to reach a contradiction.",
+      "scope_and_credit": "The historical README makes explicit the equivalence implicit in Detlefs's proposed description of the sequence. Rodríguez records the counterexample in OEIS, and Trureturing formalizes the refutation. The Lean target is the original P and contains neither a least-counterexample claim nor the five-residue result."
+    },
+    {
+      "clause": "boundary",
+      "verdict": "matches",
+      "quantifiers": "Natural n includes zero as a type inhabitant, while the positivity guard selects all and only positive inputs, beginning at 1. The inner prime quantifier still ranges over every natural p.",
+      "definitions": "At n = 1 no natural prime divides n, so the implications in isRough13 n hold vacuously. The natural calculation 1 to the 24th power modulo 2310 yields 1.",
+      "hypotheses": "The guard is strict at zero and admits one. The roughness bound is inclusive at 13. The predicate requires primality before divisibility can impose that bound.",
+      "conclusion": "The claimed equivalence includes n = 1 with both sides true, and imposes no mathematical case at n = 0. Both sides also hold at n = 13, whose remainder is 841.",
+      "boundary_cases": "The README states that zero is excluded and that one has no prime factors. The residue predicate independently accepts one, and the Lean guard and inclusive prime bound preserve the exact endpoints.",
+      "nonvacuity": "The case n = 1 inhabits the outer domain even though its prime-divisor test is vacuous. The case n = 13 witnesses a positive input with a prime factor that satisfies both inner antecedents.",
+      "dependencies": "These boundary facts use ordinary order and arithmetic on naturals, primality excluding one, and the fact that only one divides one among positive naturals. They need no external number-theoretic assumption.",
+      "scope_and_credit": "The README explains these boundaries of the original conjecture, and OEIS A008365 lists 1 and 13 first. These observations neither claim a new result for the replay nor widen the statement to zero."
+    }
+  ]
+}
