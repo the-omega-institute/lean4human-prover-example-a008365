@@ -1,6 +1,6 @@
 _commit: v0.1.59
 _src_path: gh:chrono-harness/chrono-harness-copier
-repository: the-omega-institute/lean4human-prover-template
+repository: the-omega-institute/lean4human-prover-example-a008365
 dev_branch: main
 features: [harness]
 generate_check: false

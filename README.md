@@ -1,4 +1,6 @@
-# lean4human 证明工作区
+# A008365 · Detlefs 猜想的 Lean 否证
+
+本仓重放 Gary Detlefs 于 2011 年在 OEIS A008365 提出的全称猜想：一个正整数的每个素因子都至少是 13，当且仅当它的 24 次幂模 2310 属于 {1, 421, 631, 841}。trureturing 已用 17 给出反例。本仓固定原猜想，供独立的否证 PR 重现已有结果。[冻结定理](https://github.com/the-omega-institute/trureturing/blob/8a24ea4e79de962725aab9d9b49cc605fcc211d8/D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.lean#L42)
 
 本仓使用 Mathesis 用 Lean 判定维护者登记的一个命题是否成立。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
 
@@ -7,7 +9,7 @@
 仓库已安装 Mathesis 工作区。新检出可直接运行布局检查。维护者需要重建安装文件时，可重跑同一条初始化命令。
 
 ```sh
-bash docs/layer-mathesis/mathesis harness-setup --repository the-omega-institute/lean4human-prover-template --branch main
+bash docs/layer-mathesis/mathesis harness-setup --repository the-omega-institute/lean4human-prover-example-a008365 --branch main
 bash docs/layer-mathesis/mathesis check --layout-only
 ```
 
