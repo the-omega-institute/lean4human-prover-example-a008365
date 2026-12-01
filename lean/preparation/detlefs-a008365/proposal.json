@@ -1,0 +1,93 @@
+{
+  "clauses": [
+    {
+      "excerpt": "13-rough numbers: positive integers that have no prime factors less than 13.",
+      "id": "roughness",
+      "lean_fragment": "∀ p : ℕ, p.Prime → p ∣ n → 13 ≤ p",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture: Numbers n such that n^24 is congruent to {1,421,631,841} mod 2310.",
+      "id": "four-residues",
+      "lean_fragment": "n ^ 24 % 2310 = 1 ∨\n    n ^ 24 % 2310 = 421 ∨\n      n ^ 24 % 2310 = 631 ∨\n        n ^ 24 % 2310 = 841",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对每个正整数 $n$，$n$ 的每个素因子都至少为 $13$，当且仅当 $n^{24}$ 除以 $2310$ 的余数属于 $\\{1,421,631,841\\}$。",
+      "id": "positive-biconditional",
+      "lean_fragment": "∀ n : ℕ, 0 < n → (isRough13 n ↔ inResidueSet n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$1$ 没有素因子，因而满足左侧。正整数范围排除 $0$。",
+      "id": "boundary",
+      "lean_fragment": "∀ n : ℕ, 0 < n → (isRough13 n ↔ inResidueSet n)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "codex-root-detlefs-binding-29e5817a-cd84-495f-8cdf-0dd7cd2c0961",
+  "reading": {
+    "en": {
+      "contribution": "A checked counterexample replays the previously known result and exercises the Mathesis disproof workflow.",
+      "credit": "Gary Detlefs posed the conjecture. Eiver Rodríguez and the frozen Trureturing result document the counterexample. The replay carries no research credit.",
+      "motivation": "Decide whether the four listed residue classes characterize the 13-rough positive integers exactly.",
+      "statement": "For every positive integer n, every prime divisor of n is at least 13 if and only if the remainder of n to the 24th power on division by 2310 is one of 1, 421, 631, and 841.",
+      "title": "Detlefs's four-residue conjecture for OEIS A008365"
+    },
+    "zh": {
+      "contribution": "用 Lean 核验已知反例，演示 Mathesis 如何登记反证。",
+      "credit": "Gary Detlefs 提出猜想。Eiver Rodríguez 与 Trureturing 的冻结结果记录了反例。这项历史重演无研究贡献积分。",
+      "motivation": "判定原列四个余数能否准确刻画所有没有小于 13 的素因子的正整数。",
+      "statement": "对每个正整数 n，n 的每个素因子都至少为 13，当且仅当 n 的 24 次方除以 2310 的余数属于 {1, 421, 631, 841}。",
+      "title": "Detlefs 的 OEIS A008365 四余数猜想"
+    }
+  },
+  "repository": "the-omega-institute/lean4human-prover-example-a008365",
+  "review_scope": {
+    "boundary_cases": "The guard 0 < n excludes zero. At n = 1 the prime-divisor condition is vacuous and the remainder is 1. The inclusive lower bound allows p = 13.",
+    "correspondence": {
+      "conclusion": "Membership in the 13-rough positive integers is equivalent in both directions to the original four-residue test.",
+      "correspondence": "The OEIS NAME fixes the left side, and the 2011 COMMENT identifies exactly that sequence with the four residues. The README restates the complete equivalence over positive integers.",
+      "definitions": "isRough13 requires that every natural prime divisor be at least 13. inResidueSet uses the natural remainder after division by 2310 and an explicit disjunction over the four listed values.",
+      "hypotheses": "The only outer hypothesis is 0 < n. Primality and divisibility condition the inner prime-divisor test.",
+      "reviewer": "detlefs-source-audit-a0f988bb-148e-4b3a-ac45-f906e5e78050",
+      "scope": "The proposed target is precisely the 2011 biconditional. The later refutation, five-residue correction and any minimality assertion are outside this proposition.",
+      "source_statement": "For every positive integer n, every prime divisor of n is at least 13 if and only if the remainder of n to the 24th power on division by 2310 is one of 1, 421, 631, and 841."
+    },
+    "dependencies": "Mathlib.Data.Nat.Prime.Basic from the pinned Mathlib profile supplies natural primality and natural arithmetic. The proposition has no Trureturing imports. The known disproof is credited as prior evidence.",
+    "domains": "First quantify over each natural n with 0 < n. The roughness test then quantifies over every natural p and imposes the lower bound 13 on p only when p is prime and divides n.",
+    "nonvacuity": "The outer positivity assumption holds at n = 1 and n = 13. The prime-divisor test applies, for example, to p = 13 at n = 13. Neither premise contains a residue condition.",
+    "preparer": "codex-root-detlefs-binding-29e5817a-cd84-495f-8cdf-0dd7cd2c0961",
+    "reviewer": "detlefs-source-audit-a0f988bb-148e-4b3a-ac45-f906e5e78050",
+    "source_sha256": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b",
+    "target_digest": "c40c9b0d14e28bd1e6bbf8c5876b3b0c8f408bed7b4be0438f966a1a72c89c4e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Gary Detlefs"
+    ],
+    "locator": "Detlefs 的 OEIS A008365 猜想. OEIS A008365 NAME and Gary Detlefs's COMMENT of December 30, 2011, with the complete biconditional spelled out in the same section.",
+    "path": "README.md",
+    "prior_credit": "Gary Detlefs proposed the four-residue characterization at https://oeis.org/A008365/internal on December 30, 2011. Eiver Rodríguez recorded the n = 17 counterexample in the entry on September 15, 2026. Trureturing previously froze `theorem result : ¬ claim` as D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.result at 8a24ea4e79de962725aab9d9b49cc605fcc211d8. This historical replay carries no research contribution credit.",
+    "revision": "54d68257002ac948bd667de7b761c39b51328fdc",
+    "sha256": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b"
+  },
+  "source_digest": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b",
+  "sources": {
+    "README.md": {
+      "sha256": "597a65da3f9ee162ffa080208f037da09340bc478cdbb28c81926876898bac2b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Nat.Prime.Basic\n\ndef isRough13 (n : ℕ) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ n → 13 ≤ p\n\ndef inResidueSet (n : ℕ) : Prop :=\n  n ^ 24 % 2310 = 1 ∨\n    n ^ 24 % 2310 = 421 ∨\n      n ^ 24 % 2310 = 631 ∨\n        n ^ 24 % 2310 = 841\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n → (isRough13 n ↔ inResidueSet n)\n",
+    "state": "preparing",
+    "target_digest": "c40c9b0d14e28bd1e6bbf8c5876b3b0c8f408bed7b4be0438f966a1a72c89c4e"
+  },
+  "target_id": "detlefs-a008365"
+}
