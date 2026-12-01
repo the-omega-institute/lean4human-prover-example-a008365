@@ -1,0 +1,28 @@
+name: Verify the A008365 workflow restoration
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  restore:
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the reviewed maintenance PR and the exact merge tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1479996813
+          test "$GITHUB_REPOSITORY" = the-omega-institute/lean4human-prover-example-a008365
+          test "$GITHUB_REF" = refs/pull/6/merge
+          gh api "repos/$GITHUB_REPOSITORY/pulls/6" |
+            jq -e --arg merge "$GITHUB_SHA" '
+              .state == "open" and .base.ref == "main" and .base.repo.id == 1479996813
+              and .base.sha == "075a0befad859168dcd795fdf7769f2f05bdd6c3"
+              and .head.sha == "7d89efe43f91c56f8a6bec097d8e87b303f2b502" and .merge_commit_sha == $merge
+            ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" |
+            jq -e '.tree.sha == "9d16f4f6e3219ed9eada47e1f00f7d18b5d150fa"
+              and [.parents[].sha] == ["075a0befad859168dcd795fdf7769f2f05bdd6c3","7d89efe43f91c56f8a6bec097d8e87b303f2b502"]' >/dev/null
+          echo 'Approved the four workflow-maintenance files at the reviewed tree.' >> "$GITHUB_STEP_SUMMARY"
