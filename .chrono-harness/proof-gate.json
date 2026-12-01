@@ -1,0 +1,31 @@
+{
+  "owner": "the-omega-institute/lean4human-prover-template",
+  "issue": 4,
+  "files": [
+    {
+      "path": ".github/workflows/paper-positive-proof.yml",
+      "operation": "Mathesis positive proof",
+      "consumer": "Organization required workflow scoped to repository ID 1479728351 and refs/heads/main",
+      "inputs": ["GitHub pull_request event and merge commit", "protected base lean/targets.json, target, source and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "outputs": ["required workflow conclusion", "plan.json", "receipt.json", "kernel.log"],
+      "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
+    },
+    {
+      "path": ".chrono-harness/proof-gate.json",
+      "operation": "Select the workflow for the registered syntax check and required workflow deployment",
+      "consumer": "Repository maintainer",
+      "cost": "unmeasured"
+    },
+    {
+      "path": "PROJECT.md",
+      "operation": "Describe the source ref, required workflow and acceptance evidence",
+      "consumer": "Repository maintainer",
+      "cost": "unmeasured"
+    }
+  ],
+  "validation": {
+    "program": "actionlint",
+    "args": [".github/workflows/paper-positive-proof.yml"],
+    "exit": "0 on valid workflow, nonzero on diagnostics"
+  }
+}
