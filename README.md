@@ -1,8 +1,20 @@
 # A008365 · Detlefs 猜想的 Lean 否证
 
-本仓重放 Gary Detlefs 于 2011 年在 OEIS A008365 提出的全称猜想：一个正整数的每个素因子都至少是 13，当且仅当它的 24 次幂模 2310 属于 {1, 421, 631, 841}。trureturing 已用 17 给出反例。本仓固定原猜想，供独立的否证 PR 重现已有结果。[冻结定理](https://github.com/the-omega-institute/trureturing/blob/8a24ea4e79de962725aab9d9b49cc605fcc211d8/D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.lean#L42)
-
 本仓使用 Mathesis 用 Lean 判定维护者登记的一个命题是否成立。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
+
+## Detlefs 的 OEIS A008365 猜想
+
+OEIS A008365 的名称给出定义（`%N`）。
+
+> 13-rough numbers: positive integers that have no prime factors less than 13.
+
+Gary Detlefs 在 2011 年 12 月 30 日写下原始猜想（`%C`）。
+
+> Conjecture: Numbers n such that n^24 is congruent to {1,421,631,841} mod 2310.
+
+对每个正整数 $n$，$n$ 的每个素因子都至少为 $13$，当且仅当 $n^{24}$ 除以 $2310$ 的余数属于 $\{1,421,631,841\}$。这就是完整命题 $P$。$1$ 没有素因子，因而满足左侧。正整数范围排除 $0$。[OEIS A008365 原文](https://oeis.org/A008365/internal)
+
+这是一项历史重演。Eiver Rodríguez 在 OEIS 记载了反例 $n=17$，其余数为 $1681$。Trureturing 已将该反证冻结为 `theorem result : ¬ claim`。本示例沿用 2011 年的原始命题，演示 Mathesis 如何核验并记录反证。示例无研究贡献积分。[冻结声明](https://github.com/the-omega-institute/trureturing/blob/8a24ea4e79de962725aab9d9b49cc605fcc211d8/D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.lean#L25-L56)
 
 ## 初始化与本地检查
 
