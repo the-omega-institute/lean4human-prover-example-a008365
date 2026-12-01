@@ -1,7 +1,7 @@
-name: Mathesis positive proof
+name: Mathesis proof decision
 
 # Source for an organization required workflow pinned by path and commit SHA.
-# The ruleset selects the repository. The event and registry bind the run to it.
+# The ruleset selects the repository. The PR merge ref and registry bind the run to it.
 on: pull_request
 
 permissions:
@@ -9,36 +9,43 @@ permissions:
   pull-requests: read
 
 jobs:
-  prove:
-    name: Prove the registered proposition
+  decide:
+    # GitHub requires a job condition for cross-repository pull_request ruleset workflows.
+    if: ${{ !cancelled() }}
+    name: Verify a proof or disproof of the registered proposition
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
       MATHESIS_REVISION: 55048672a6a06975ea8b588e2d4e93f374581cda
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - name: Validate the GitHub event before checkout
+      - name: Resolve the target repository's PR before checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == pull_request && "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
-          test "$GITHUB_REF" = "refs/pull/$PR_NUMBER/merge"
-          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
-          jq -e --arg repo "$GITHUB_REPOSITORY" --argjson repo_id "$GITHUB_REPOSITORY_ID" --argjson pr "$PR_NUMBER" '
-            .number == $pr and .pull_request.number == $pr and .pull_request.state == "open"
-            and (.repository | .id == $repo_id and .full_name == $repo and .default_branch == "main")
-            and (.pull_request.base | .repo.id == $repo_id and .repo.full_name == $repo and .ref == "main")
-          ' "$GITHUB_EVENT_PATH" >/dev/null
+          [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$GITHUB_REF" =~ ^refs/pull/([1-9][0-9]*)/merge$ ]] || exit 1
+          number="${BASH_REMATCH[1]}"
+          # Read PR details from the target repository, including for fork PRs with limited event data.
+          gh api --method GET "repos/$GITHUB_REPOSITORY/pulls/$number" | jq -e \
+            --arg repo "$GITHUB_REPOSITORY" --argjson repo_id "$GITHUB_REPOSITORY_ID" --argjson pr "$number" '
+            select(.number == $pr and .state == "open"
+              and (.base | .repo.id == $repo_id and .repo.full_name == $repo and .repo.default_branch == "main" and .ref == "main")
+              and (.base.sha | test("^[0-9a-f]{40}$")) and (.head.sha | test("^[0-9a-f]{40}$")))
+            | {number, repository: .base.repo, pull_request: {base, head, user}}
+          ' > "$RUNNER_TEMP/pr.json"
+          jq -r '"PR_NUMBER=\(.number)", "BASE_SHA=\(.pull_request.base.sha)", "HEAD_SHA=\(.pull_request.head.sha)"' \
+            "$RUNNER_TEMP/pr.json" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          repository: ${{ github.repository }}
           ref: ${{ env.BASE_SHA }}
           path: paper
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Bind the workflow run to the PR and read the protected target
+      - name: Bind the run to the PR merge commit and read the protected target
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -53,7 +60,8 @@ jobs:
           git -C paper show "$BASE_SHA:lean/targets.json" | jq -e --arg revision "$MATHESIS_REVISION" '
             select(.harness_revision == $revision)
             | .targets | to_entries | select(length == 1) | .[0]
-            | select(.value.state == "ready" and (.value.target_digest | test("^[0-9a-f]{64}$")))
+            | select(.value.kind == "open-question" and .value.state == "ready"
+              and (.value.target_digest | test("^[0-9a-f]{64}$")))
             | {id: .key, digest: .value.target_digest}
           ' > "$RUNNER_TEMP/target.json"
 
@@ -74,7 +82,7 @@ jobs:
           test "$(git -C checker rev-parse HEAD)" = "$MATHESIS_REVISION"
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
-            paper "$GITHUB_EVENT_PATH" "$MATHESIS_REVISION" "$RUNNER_TEMP/plan.json"
+            paper "$RUNNER_TEMP/pr.json" "$MATHESIS_REVISION" "$RUNNER_TEMP/plan.json"
           jq -e --slurpfile target "$RUNNER_TEMP/target.json" \
             --arg repo "$GITHUB_REPOSITORY" --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
             --argjson pr "$PR_NUMBER" --arg revision "$MATHESIS_REVISION" '
@@ -102,7 +110,8 @@ jobs:
           fi
           bash checker/sdk/proof-harness/templates/configure-sandbox.sh
 
-      - name: Require a positive result from this run's kernel receipt
+      - name: Verify the direction and kernel evidence from this run
+        id: proof
         run: |
           set -euo pipefail
           mkdir -m 0777 "$RUNNER_TEMP/proof-output"
@@ -115,21 +124,25 @@ jobs:
             --mount "type=bind,source=$GITHUB_WORKSPACE/checker/sdk/proof-harness/target/release/mathesis-proof-harness,target=/usr/local/bin/mathesis-proof-harness,readonly" \
             --env TMPDIR=/scratch mathesis-proof-environment \
             paper-verify /input/plan.json /opt/lean-workspace /scratch/receipt.json
+          receipt="$RUNNER_TEMP/proof-output/receipt.json"
           outcome=$(checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-aggregate \
-            "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/proof-output/receipt.json")
-          if [[ "$outcome" != proved ]]; then
-            printf 'Positive proof required. Mathesis outcome was %s.\n' "$outcome" >&2
-            exit 1
-          fi
+            "$RUNNER_TEMP/plan.json" "$receipt")
+          case "$outcome" in
+            proved|disproved) ;;
+            *) printf 'Mathesis did not decide the open question: %s\n' "$outcome" >&2; exit 1 ;;
+          esac
           log="$RUNNER_TEMP/proof-output/kernel.log"
           test -s "$log"
           checksum=$(sha256sum "$log")
-          jq -e --arg digest "${checksum%% *}" '.comparison.report_digest == $digest' \
-            "$RUNNER_TEMP/proof-output/receipt.json" >/dev/null
+          jq -e --arg outcome "$outcome" --arg digest "${checksum%% *}" '
+            .kind == "open-question" and .receipt.verdict == $outcome
+            and .comparison.report_digest == $digest
+          ' "$receipt" >/dev/null
+          printf 'direction=%s\n' "$outcome" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mathesis-positive-proof-${{ env.PR_NUMBER }}-${{ github.run_attempt }}
+          name: mathesis-proof-decision-${{ env.PR_NUMBER }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/plan.json
             ${{ runner.temp }}/proof-output/receipt.json
@@ -137,9 +150,10 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Confirm the proof still applies to the live PR
+      - name: Confirm the decision still applies to the live PR
         env:
           GH_TOKEN: ${{ github.token }}
+          DIRECTION: ${{ steps.proof.outputs.direction }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
@@ -149,3 +163,5 @@ jobs:
             and .base.ref == "main" and .base.sha == $base and .head.sha == $head
             and .merge_commit_sha == $merge
           ' >/dev/null
+          printf 'Mathesis verified %s for PR head %s against base %s.\n' \
+            "$DIRECTION" "$HEAD_SHA" "$BASE_SHA" >> "$GITHUB_STEP_SUMMARY"

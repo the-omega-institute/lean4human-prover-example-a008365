@@ -3,12 +3,12 @@
   "issue": 4,
   "files": [
     {
-      "path": ".github/workflows/paper-positive-proof.yml",
-      "operation": "Mathesis positive proof",
+      "path": ".github/workflows/paper-proof-decision.yml",
+      "operation": "Mathesis proof decision",
       "location": "Independent policy source commit",
       "consumer": "Organization required workflow scoped to repository ID 1479728351 and refs/heads/main",
-      "inputs": ["GitHub pull_request event, merge commit and live PR", "protected base lean/targets.json, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
-      "outputs": ["required workflow conclusion", "plan.json", "receipt.json", "kernel.log"],
+      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready open-question, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "outputs": ["required workflow conclusion and verified direction in run summary", "plan.json", "original receipt.json with receipt.verdict", "matching kernel.log"],
       "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
     },
     {
@@ -33,7 +33,7 @@
   "validation": {
     "cwd": "Root of the independent policy source checkout",
     "program": "actionlint",
-    "args": [".github/workflows/paper-positive-proof.yml"],
+    "args": [".github/workflows/paper-proof-decision.yml"],
     "exit": "0 on valid workflow, nonzero on diagnostics"
   }
 }
