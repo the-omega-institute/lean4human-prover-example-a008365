@@ -1,6 +1,7 @@
 name: Mathesis positive proof
 
 # Source for an organization required workflow pinned by path and commit SHA.
+# The ruleset selects the repository. The event and registry bind the run to it.
 on: pull_request
 
 permissions:
@@ -13,7 +14,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
-      PAPER_REPOSITORY: the-omega-institute/lean4human-prover-template
       MATHESIS_REVISION: 55048672a6a06975ea8b588e2d4e93f374581cda
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -22,13 +22,13 @@ jobs:
       - name: Validate the GitHub event before checkout
         run: |
           set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_REPOSITORY" == "$PAPER_REPOSITORY" ]]
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
-          jq -e '
-            .repository.id == 1479728351 and .repository.default_branch == "main"
-            and .pull_request.base.repo.id == 1479728351 and .pull_request.base.ref == "main"
-            and .pull_request.state == "open"
+          [[ "$GITHUB_EVENT_NAME" == pull_request && "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+          test "$GITHUB_REF" = "refs/pull/$PR_NUMBER/merge"
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          jq -e --arg repo "$GITHUB_REPOSITORY" --argjson repo_id "$GITHUB_REPOSITORY_ID" --argjson pr "$PR_NUMBER" '
+            .number == $pr and .pull_request.number == $pr and .pull_request.state == "open"
+            and (.repository | .id == $repo_id and .full_name == $repo and .default_branch == "main")
+            and (.pull_request.base | .repo.id == $repo_id and .repo.full_name == $repo and .ref == "main")
           ' "$GITHUB_EVENT_PATH" >/dev/null
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -39,11 +39,17 @@ jobs:
           fetch-depth: 0
 
       - name: Bind the workflow run to the PR and read the protected target
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$(git -C paper rev-parse HEAD)" == "$BASE_SHA" ]]
-          git -C paper fetch --no-tags --filter=blob:none origin "refs/pull/$PR_NUMBER/merge"
-          [[ "$(git -C paper rev-list --parents -n 1 FETCH_HEAD)" == "$GITHUB_SHA $BASE_SHA $HEAD_SHA" ]]
+          test "$(git -C paper rev-parse HEAD)" = "$BASE_SHA"
+          git -C paper -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            fetch --no-tags --no-recurse-submodules origin "refs/pull/$PR_NUMBER/merge"
+          if ! test "$(git -C paper rev-list --parents -n 1 FETCH_HEAD)" = "$GITHUB_SHA $BASE_SHA $HEAD_SHA"; then
+            printf 'The fetched PR merge commit no longer matches the event.\n' >&2
+            exit 1
+          fi
           git -C paper show "$BASE_SHA:lean/targets.json" | jq -e --arg revision "$MATHESIS_REVISION" '
             select(.harness_revision == $revision)
             | .targets | to_entries | select(length == 1) | .[0]
@@ -65,12 +71,12 @@ jobs:
       - name: Plan a proof-only submission with the pinned checker
         run: |
           set -euo pipefail
-          [[ "$(git -C checker rev-parse HEAD)" == "$MATHESIS_REVISION" ]]
+          test "$(git -C checker rev-parse HEAD)" = "$MATHESIS_REVISION"
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
             paper "$GITHUB_EVENT_PATH" "$MATHESIS_REVISION" "$RUNNER_TEMP/plan.json"
           jq -e --slurpfile target "$RUNNER_TEMP/target.json" \
-            --arg repo "$PAPER_REPOSITORY" --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
+            --arg repo "$GITHUB_REPOSITORY" --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
             --argjson pr "$PR_NUMBER" --arg revision "$MATHESIS_REVISION" '
             .maintenance == false and .branch == "main"
             and (.identity | .repository == $repo and .base == $base and .head == $head
@@ -96,7 +102,7 @@ jobs:
           fi
           bash checker/sdk/proof-harness/templates/configure-sandbox.sh
 
-      - name: Require an original positive kernel receipt
+      - name: Require a positive result from this run's kernel receipt
         run: |
           set -euo pipefail
           mkdir -m 0777 "$RUNNER_TEMP/proof-output"
@@ -136,8 +142,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$PAPER_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
-            --arg base "$BASE_SHA" --arg head "$HEAD_SHA" --argjson pr "$PR_NUMBER" '
-            .number == $pr and .state == "open" and .base.repo.id == 1479728351
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
+            --arg base "$BASE_SHA" --arg head "$HEAD_SHA" --arg merge "$GITHUB_SHA" \
+            --argjson repo_id "$GITHUB_REPOSITORY_ID" --argjson pr "$PR_NUMBER" '
+            .number == $pr and .state == "open" and .base.repo.id == $repo_id
             and .base.ref == "main" and .base.sha == $base and .head.sha == $head
+            and .merge_commit_sha == $merge
           ' >/dev/null

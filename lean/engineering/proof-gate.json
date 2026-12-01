@@ -5,25 +5,33 @@
     {
       "path": ".github/workflows/paper-positive-proof.yml",
       "operation": "Mathesis positive proof",
+      "location": "Independent policy source commit",
       "consumer": "Organization required workflow scoped to repository ID 1479728351 and refs/heads/main",
-      "inputs": ["GitHub pull_request event and merge commit", "protected base lean/targets.json, target, source and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "inputs": ["GitHub pull_request event, merge commit and live PR", "protected base lean/targets.json, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
       "outputs": ["required workflow conclusion", "plan.json", "receipt.json", "kernel.log"],
       "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
     },
     {
-      "path": ".chrono-harness/proof-gate.json",
+      "path": "lean/engineering/proof-gate.json",
+      "location": "Paper main",
       "operation": "Select the workflow for the registered syntax check and required workflow deployment",
       "consumer": "Repository maintainer",
+      "inputs": ["Independent policy source workflow"],
+      "outputs": ["Registered source validation and deployment entry"],
       "cost": "unmeasured"
     },
     {
       "path": "PROJECT.md",
+      "location": "Paper main",
       "operation": "Describe the source ref, required workflow and acceptance evidence",
       "consumer": "Repository maintainer",
+      "inputs": ["Mathesis layout and checker pin", "GitHub organization required workflow"],
+      "outputs": ["Setup, deployment and PR acceptance procedure"],
       "cost": "unmeasured"
     }
   ],
   "validation": {
+    "cwd": "Root of the independent policy source checkout",
     "program": "actionlint",
     "args": [".github/workflows/paper-positive-proof.yml"],
     "exit": "0 on valid workflow, nonzero on diagnostics"
