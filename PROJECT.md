@@ -6,3 +6,7 @@
 - 书库基线由 `template.toml` 和 `template-manifest.json` 记录，Mathesis 层的来源及清单由 `template.d/` 记录。工作区的目标、证明和独立工作流由本仓维护。书库的 `trureturing.lock.json` 仅由 `./tbook pin` 写入，Lean 工作区环境由 Mathesis 安装器固定。
 
 本次安装采用 [书库 v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) 与 [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180)。
+
+## A008365 验收命题
+
+本示例固定 Gary Detlefs 在 OEIS A008365 于 2011-12-30 提出的四余数猜想。量词覆盖每个正整数，两个方向都属于待检命题。目标登记采用原猜想的方向；否证提交应导出它的否定。trureturing 已发表的反例是 17，本仓用于重放该结论。[原始记录](https://oeis.org/A008365) · [trureturing 冻结证明](https://github.com/the-omega-institute/trureturing/blob/8a24ea4e79de962725aab9d9b49cc605fcc211d8/D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.lean#L42)
