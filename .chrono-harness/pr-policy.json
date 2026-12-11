@@ -3,7 +3,8 @@
   "gh": "gh",
   "required_checks": [
     "Check",
-    "PR conventions"
+    "PR conventions",
+    "check"
   ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
