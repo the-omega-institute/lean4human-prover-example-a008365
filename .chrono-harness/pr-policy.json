@@ -3,8 +3,7 @@
   "gh": "gh",
   "required_checks": [
     "Check",
-    "PR conventions",
-    "Harness setup"
+    "PR conventions"
   ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
